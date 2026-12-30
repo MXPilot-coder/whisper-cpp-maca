@@ -1,0 +1,145 @@
+diff --git a/ggml/src/ggml-blas/CMakeLists.txt b/ggml/src/ggml-blas/CMakeLists.txt
+--- a/ggml/src/ggml-blas/CMakeLists.txt
++++ b/ggml/src/ggml-blas/CMakeLists.txt
+@@ -1,3 +1,18 @@
++if (GGML_BLAS_VENDOR STREQUAL "MetaX")
++    if (GGML_CPU_REPACK)
++        message(FATAL_ERROR "MetaX BLAS requires -DGGML_CPU_REPACK=OFF for host-visible quantized weights")
++    endif()
++    set(MACA_ROOT "$ENV{MACA_HOME}" CACHE PATH "MACA SDK installation")
++    find_path(MACA_INCLUDE NAMES mcblas/mcblas.h HINTS "${MACA_ROOT}/include" REQUIRED)
++    find_library(MACA_BLAS mcblas HINTS "${MACA_ROOT}/lib" REQUIRED)
++    find_library(MACA_RUNTIME mcruntime HINTS "${MACA_ROOT}/lib" REQUIRED)
++    ggml_add_backend_library(ggml-blas ggml-blas.cpp)
++    target_compile_definitions(ggml-blas PRIVATE GGML_BLAS_USE_MACA)
++    target_include_directories(ggml-blas SYSTEM PRIVATE "${MACA_INCLUDE}")
++    target_link_libraries(ggml-blas PRIVATE "${MACA_BLAS}" "${MACA_RUNTIME}")
++    return()
++endif()
++
+ if (GGML_STATIC)
+     set(BLA_STATIC ON)
+ endif()
+diff --git a/ggml/src/ggml-blas/ggml-blas.cpp b/ggml/src/ggml-blas/ggml-blas.cpp
+--- a/ggml/src/ggml-blas/ggml-blas.cpp
++++ b/ggml/src/ggml-blas/ggml-blas.cpp
+@@ -6,7 +6,9 @@
+ #include <vector>
+ #include <cstring>
+ 
+-#if defined(GGML_BLAS_USE_ACCELERATE)
++#if defined(GGML_BLAS_USE_MACA)
++#   include "ggml-blas-maca.h"
++#elif defined(GGML_BLAS_USE_ACCELERATE)
+ #   include <Accelerate/Accelerate.h>
+ #elif defined(GGML_BLAS_USE_MKL)
+ #   include <mkl.h>
+@@ -385,6 +387,11 @@
+ }
+ 
+ static bool ggml_backend_blas_device_supports_op(ggml_backend_dev_t dev, const struct ggml_tensor * op) {
++#ifdef GGML_BLAS_USE_MACA
++    if (!maca_blas_available()) {
++        return false;
++    }
++#endif
+     const struct ggml_tensor * src0 = op->src[0];
+     const struct ggml_tensor * src1 = op->src[1];
+ 
+diff --git a/ggml/src/ggml-blas/ggml-blas-maca.h b/ggml/src/ggml-blas/ggml-blas-maca.h
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/ggml-blas/ggml-blas-maca.h
+@@ -0,0 +1,92 @@
++#pragma once
++
++#include <mcblas/mcblas.h>
++#include <mcr/mc_runtime_api.h>
++#include <cstdio>
++#include <cstdlib>
++#include <limits>
++#include <stdexcept>
++
++enum CBLAS_LAYOUT { CblasRowMajor };
++enum CBLAS_TRANSPOSE { CblasNoTrans, CblasTrans };
++
++static void maca_check(mcError_t status) {
++    if (status != mcSuccess) {
++        throw std::runtime_error("MACA runtime error: " + std::to_string(status));
++    }
++}
++
++static void maca_check_blas(mcblasStatus_t status) {
++    if (status != MCBLAS_STATUS_SUCCESS) {
++        throw std::runtime_error("mcBLAS error: " + std::to_string(status));
++    }
++}
++
++struct maca_buffer {
++    void * data = nullptr;
++    size_t capacity = 0;
++
++    void reserve(size_t bytes) {
++        if (bytes > capacity) {
++            if (data) {
++                maca_check(mcFree(data));
++                data = nullptr;
++                capacity = 0;
++            }
++            maca_check(mcMalloc(&data, bytes));
++            capacity = bytes;
++        }
++    }
++
++    ~maca_buffer() { if (data) { mcFree(data); } }
++};
++
++struct maca_blas_workspace {
++    mcblasHandle_t handle = nullptr;
++    maca_buffer a, b, c;
++    maca_blas_workspace() { maca_check_blas(mcblasCreate(&handle)); }
++    ~maca_blas_workspace() { mcblasDestroy(handle); }
++};
++
++static bool maca_blas_available() {
++    static const bool available = [] {
++        int devices = 0;
++        return !std::getenv("GGML_MACA_BLAS_DISABLE") && mcGetDeviceCount(&devices) == mcSuccess && devices > 0;
++    }();
++    return available;
++}
++
++static size_t maca_matrix_bytes(int rows, int cols, int stride) {
++    if (rows < 1 || cols < 1 || stride < cols ||
++        size_t(rows) > std::numeric_limits<size_t>::max() / sizeof(float) / stride) {
++        throw std::runtime_error("Invalid mcBLAS dimensions");
++    }
++    return ((size_t(rows) - 1) * stride + cols) * sizeof(float);
++}
++
++static void cblas_sgemm(CBLAS_LAYOUT, CBLAS_TRANSPOSE trans_a, CBLAS_TRANSPOSE trans_b,
++                        int m, int n, int k, float alpha, const float * a, int lda,
++                        const float * b, int ldb, float beta, float * c, int ldc) {
++    static thread_local maca_blas_workspace workspace;
++    const auto a_bytes = trans_a == CblasNoTrans ? maca_matrix_bytes(m, k, lda) : maca_matrix_bytes(k, m, lda);
++    const auto b_bytes = trans_b == CblasNoTrans ? maca_matrix_bytes(k, n, ldb) : maca_matrix_bytes(n, k, ldb);
++    const auto c_bytes = maca_matrix_bytes(m, n, ldc);
++    workspace.a.reserve(a_bytes);
++    workspace.b.reserve(b_bytes);
++    workspace.c.reserve(c_bytes);
++    maca_check(mcMemcpy(workspace.a.data, a, a_bytes, mcMemcpyHostToDevice));
++    maca_check(mcMemcpy(workspace.b.data, b, b_bytes, mcMemcpyHostToDevice));
++    if (beta != 0.0f || ldc != n) {
++        maca_check(mcMemcpy(workspace.c.data, c, c_bytes, mcMemcpyHostToDevice));
++    }
++    // Column-major view of the row-major result: C^T = B^T A^T.
++    maca_check_blas(mcblasSgemm(workspace.handle,
++        trans_b == CblasNoTrans ? MCBLAS_OP_N : MCBLAS_OP_T,
++        trans_a == CblasNoTrans ? MCBLAS_OP_N : MCBLAS_OP_T,
++        n, m, k, &alpha, static_cast<const float *>(workspace.b.data), ldb,
++        static_cast<const float *>(workspace.a.data), lda, &beta, static_cast<float *>(workspace.c.data), ldc));
++    maca_check(mcMemcpy(c, workspace.c.data, c_bytes, mcMemcpyDeviceToHost));
++    if (std::getenv("GGML_MACA_BLAS_TRACE")) {
++        std::fprintf(stderr, "MXPILOT_MCBLAS_SGEMM %d %d %d\n", m, n, k);
++    }
++}

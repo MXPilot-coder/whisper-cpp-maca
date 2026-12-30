@@ -1,0 +1,10 @@
+{
+  "decision": "pass",
+  "patch_sha256": "4d37fd4e71752b3f4110b3ae90057eaabb4b6ec8b631af3a53207b49620a3cc8",
+  "source_commit": "a8d002cfd879315632a579e73f0148d06959de36",
+  "changed_files": [
+    "ggml/src/ggml-blas/CMakeLists.txt",
+    "ggml/src/ggml-blas/ggml-blas-maca.h",
+    "ggml/src/ggml-blas/ggml-blas.cpp"
+  ]
+}

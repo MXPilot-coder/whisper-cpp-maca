@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "run_id": "ssh_9cb5e349-3894-4114-89c4-e18587ab2d54",
+  "source": {
+    "repository_url": "https://github.com/ggml-org/whisper.cpp",
+    "commit": "a8d002cfd879315632a579e73f0148d06959de36",
+    "license": "MIT"
+  },
+  "evidence": {
+    "execution": "direct_ssh",
+    "status": "measured",
+    "outcome": "passed",
+    "device": "MetaX C500",
+    "maca_version": "3.3.0.15",
+    "framework_version": "whisper.cpp-v1.7.6",
+    "recipe_sha256": "8b7f599115d205865fd6d02dda537989b8c7299dc25594fe20b14b86b4cc17d3",
+    "checks_passed": 4
+  },
+  "files": [
+    {
+      "path": "migration.patch",
+      "kind": "source_diff",
+      "sha256": "4d37fd4e71752b3f4110b3ae90057eaabb4b6ec8b631af3a53207b49620a3cc8",
+      "size_bytes": 5524
+    },
+    {
+      "path": "self-review.json",
+      "kind": "report",
+      "sha256": "f4a8d6f7e240a292eaf29f1c09de5d01fa506a3aab14d8a3ff13e10a5eee4fa3",
+      "size_bytes": 323
+    },
+    {
+      "path": "evaluation.json",
+      "kind": "correctness_report",
+      "sha256": "07aca59e266f8a3ff904bff2252534f52d8ea9b2ea3c06b9a0e0be9aec8add10",
+      "size_bytes": 1386
+    },
+    {
+      "path": "REPORT.md",
+      "kind": "report",
+      "sha256": "61ade05c1d4d491671c143ba0bbbad3f374015d00eb17abc39cbce11c98238ef",
+      "size_bytes": 784
+    },
+    {
+      "path": "evaluate.py",
+      "kind": "source_code",
+      "sha256": "2aaea6855513f9b0e8c3d4f4725ab55260064fe227dbce2f3f90484f6cdc12b8",
+      "size_bytes": 3672
+    },
+    {
+      "path": "LICENSE",
+      "kind": "license",
+      "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d",
+      "size_bytes": 1078
+    },
+    {
+      "path": "ggml/src/ggml-blas/CMakeLists.txt",
+      "kind": "environment",
+      "sha256": "6c2d5905d567c101b78bd5fb5d9ae2ac2b335a38ea9d269b688316793366e344",
+      "size_bytes": 4479
+    },
+    {
+      "path": "ggml/src/ggml-blas/ggml-blas.cpp",
+      "kind": "source_code",
+      "sha256": "78b83ded2ac9695f7990ca2292a5cd84d28902bf53728a91b9eb8911f3765e8a",
+      "size_bytes": 17113
+    },
+    {
+      "path": "ggml/src/ggml-blas/ggml-blas-maca.h",
+      "kind": "source_code",
+      "sha256": "85ff3c5b527fb1cc464bcf42523cfb9c8f62eea3a1f03a8c1fc15a37534d3714",
+      "size_bytes": 3427
+    },
+    {
+      "path": "README.md",
+      "kind": "documentation",
+      "sha256": "0d7686f2ff0fc4376b042989ec24f0752d2f7a307ec118e61736b374ee2e8170",
+      "size_bytes": 936
+    },
+    {
+      "path": "README.zh-CN.md",
+      "kind": "documentation",
+      "sha256": "03b5282d08392f2aa51ca13f5500ac39d779e408aefb05e5b11c1cb8814d0b5d",
+      "size_bytes": 904
+    },
+    {
+      "path": "EVALUATION.md",
+      "kind": "documentation",
+      "sha256": "c222a553a8b74f2d54c86ce0cdc7dcce1876c84f81528a84d2e98ec4036306e0",
+      "size_bytes": 1836
+    },
+    {
+      "path": "EVALUATION.zh-CN.md",
+      "kind": "documentation",
+      "sha256": "b18dffd4adcec62f53d10008b3464c14919b7e11a007addcd3b7613ead8c83e1",
+      "size_bytes": 1698
+    },
+    {
+      "path": "test-suite.json",
+      "kind": "manifest",
+      "sha256": "d582d06c99212a61d6f476bfaea962728d587732c687cb6b19b0c734b30937cc",
+      "size_bytes": 2218
+    },
+    {
+      "path": "maca-experience.json",
+      "kind": "report",
+      "sha256": "f7d1d008fea2f5922ac560bab2d1d0ce288699c1e7e8b2b9a343ab12c82da532",
+      "size_bytes": 1492
+    },
+    {
+      "path": "maca-rsi.json",
+      "kind": "report",
+      "sha256": "104adf4e746ff15ace83cd1f29ca2fbfbaea3aabe1c97d8c43f7a467dc33beb9",
+      "size_bytes": 493
+    }
+  ],
+  "manifest_sha256": "e7fc525c545924b5161c4e9198e176ffd154187549766824b69e188426a17f70"
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "device": "MetaX C500",
+  "maca_version": "3.3.0.15",
+  "framework_version": "whisper.cpp-v1.7.6",
+  "cards": [
+    {
+      "key": "ggml-blas-cross-project",
+      "title": "按 GGML 源码一致性复用 mcBLAS 补丁",
+      "observation": "whisper.cpp v1.7.6 和 llama.cpp b6000 的 GGML BLAS 源码一致。同一补丁使语音转录运行记录到 mcBLAS 调用，转录和分段时间与 CPU 一致。",
+      "suggestion": "对 GGML 派生项目先比较 BLAS 源码，核对 CPU_REPACK 和实际调度，再用项目自己的端到端评测验收。",
+      "limit": "本次仅覆盖 v1.7.6、tiny.en 和固定英文样本。复用前需核对目标源码和 MACA 版本。",
+      "families": [
+        "inference-engine"
+      ],
+      "signals": [
+        "ggml-blas"
+      ],
+      "scope": "matching_environment"
+    },
+    {
+      "key": "verified-regression-baseline",
+      "title": "复用本项目通过的回归基线",
+      "observation": "本次固定源提交在实机上通过 4 项独立验收。",
+      "suggestion": "升级该仓库时保留这些对照项：known_audio_transcription、cpu_gpu_transcription_parity、segment_timestamps、maca_encoder_gemm。详见评测回执和测试清单。",
+      "limit": "范围以原评测回执为准。更换源版本、硬件、模型或传输方式时需要重新实测。",
+      "families": [
+        "inference-engine"
+      ],
+      "signals": [],
+      "scope": "project"
+    }
+  ]
+}

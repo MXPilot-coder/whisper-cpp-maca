@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "patch_sha256": "4d37fd4e71752b3f4110b3ae90057eaabb4b6ec8b631af3a53207b49620a3cc8",
+  "device": "MetaX C500",
+  "visible_vram_bytes": 68719476736,
+  "maca_version": "3.3.0.15",
+  "framework": "whisper.cpp-v1.7.6",
+  "model_sha256": "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f",
+  "audio_sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+  "checks": {
+    "known_audio_transcription": {
+      "passed": true,
+      "required_phrase": "ask not what your country can do for you ask what you can do for your country"
+    },
+    "cpu_gpu_transcription_parity": {
+      "passed": true,
+      "cpu": "and so my fellow americans ask not what your country can do for you ask what you can do for your country",
+      "maca": "and so my fellow americans ask not what your country can do for you ask what you can do for your country"
+    },
+    "segment_timestamps": {
+      "passed": true,
+      "cpu_ms": [
+        {
+          "from": 0,
+          "to": 8000
+        },
+        {
+          "from": 8000,
+          "to": 11000
+        }
+      ],
+      "maca_ms": [
+        {
+          "from": 0,
+          "to": 8000
+        },
+        {
+          "from": 8000,
+          "to": 11000
+        }
+      ]
+    },
+    "maca_encoder_gemm": {
+      "passed": true,
+      "gpu_sgemm_calls": 56,
+      "cpu_sgemm_calls": 0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository_url": "https://github.com/ggml-org/whisper.cpp",
+    "commit": "a8d002cfd879315632a579e73f0148d06959de36",
+    "license": "MIT"
+  },
+  "evaluator": "evaluate.py",
+  "result": "evaluation.json",
+  "command": "git -C \"$UPSTREAM\" apply \"$DELIVERY/migration.patch\"\nexport MACA_HOME=/opt/maca MACA_PATH=/opt/maca\nexport LD_LIBRARY_PATH=/opt/maca/lib:/opt/maca/lib64:${LD_LIBRARY_PATH:-}\ncmake -S \"$UPSTREAM\" -B \"$UPSTREAM/build\" -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=MetaX -DGGML_CPU_REPACK=OFF\ncmake --build \"$UPSTREAM/build\" --target whisper-cli -j 8\nmkdir -p \"$PWD/whisper-evaluation/artifacts\" \"$PWD/whisper-evaluation/source/samples\"\ncp \"$UPSTREAM/samples/jfk.wav\" \"$PWD/whisper-evaluation/source/samples/\"\ncp \"$DELIVERY/migration.patch\" \"$PWD/whisper-evaluation/artifacts/\"\npython3 \"$DELIVERY/evaluate.py\" \"$UPSTREAM/build/bin/whisper-cli\" \"$MODEL\" \"$PWD/whisper-evaluation/artifacts\"",
+  "fixtures": [
+    {
+      "type": "model",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny.en.bin",
+      "sha256": "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f"
+    },
+    {
+      "type": "audio",
+      "url": "https://github.com/ggml-org/whisper.cpp/blob/a8d002cfd879315632a579e73f0148d06959de36/samples/jfk.wav",
+      "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e"
+    }
+  ],
+  "cases": [
+    {
+      "id": "known_audio_transcription",
+      "en": "The normalized transcript contains the expected JFK phrase.",
+      "zh": "规范化文本包含固定 JFK 短语。"
+    },
+    {
+      "id": "cpu_gpu_transcription_parity",
+      "en": "Normalized CPU and MACA transcripts are identical.",
+      "zh": "CPU 与 MACA 规范化转录完全一致。"
+    },
+    {
+      "id": "segment_timestamps",
+      "en": "The segment offset lists agree exactly.",
+      "zh": "分段时间偏移列表完全一致。"
+    },
+    {
+      "id": "maca_encoder_gemm",
+      "en": "The C500 profile records mcBLAS calls and the CPU profile records zero.",
+      "zh": "C500 有 mcBLAS 调用，CPU 对照调用为零。"
+    }
+  ]
+}

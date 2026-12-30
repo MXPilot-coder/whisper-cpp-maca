@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "outcome": "accepted",
+  "evaluation_sha256": "07aca59e266f8a3ff904bff2252534f52d8ea9b2ea3c06b9a0e0be9aec8add10",
+  "reused_experience_ids": [
+    "61ffcaff3839c9650b84c9e10f5c676ba83f7da1635e4099800f7d6ace5ec2fa:ggml-blas-cross-project",
+    "llama-cpp-maca-20261126:observe-ggml-blas-dispatch"
+  ],
+  "evaluated_checks": 4,
+  "lesson_keys": [
+    "ggml-blas-cross-project",
+    "verified-regression-baseline"
+  ],
+  "origin": "remote_observation_and_acceptance"
+}
